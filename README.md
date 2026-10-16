@@ -41,16 +41,40 @@ streamlit run main.py
 
 ## Deployment
 
-This app is deployed on an Ubuntu VM.
-The Streamlit app runs inside a Docker container.
-Nginx acts as a reverse proxy to serve the application.
+This app is deployed on an Ubuntu VM. The Streamlit app runs inside a Docker container, managed by Docker Compose. Nginx on the host acts as a reverse proxy to serve the application.
+
+**Environment Variables**
+
+The container mounts the `.env` file from the repository folder instead of copying it into the image, so create it on the server first (see [Environmental Variables Setup](#environmental-variables-setup)). It holds the Smartsheet API token and is not tracked by git.
+
+**Docker Setup**
+
+The container settings (port, `.env` mount, restart policy) are defined in [docker-compose.yml](docker-compose.yml). From the repository folder, build and start the container:
+
+```bash
+docker compose up -d --build
+```
+
+Run the same command after `git pull` to deploy a new version; it rebuilds the image and replaces the container.
+
+Confirm the container:
+
+```bash
+docker compose ps
+docker compose logs
+```
 
 **Nginx Configuration**
 
-This app shares the same Nginx server block (port 80, `localhost`) as other apps on the same host.
+This app's Nginx routing is defined in [deploy/nginx/smartsheet-weekly-reporter.conf](deploy/nginx/smartsheet-weekly-reporter.conf). It contains only this app's `location` block, so other apps on the same server can keep their own.
 
-Add a `location` entry for this app to the existing shared config
-(e.g. `/etc/nginx/sites-available/apps`), alongside the other apps' locations:
+Copy it to the Nginx snippets folder:
+
+```bash
+sudo cp deploy/nginx/smartsheet-weekly-reporter.conf /etc/nginx/snippets/
+```
+
+`/etc/nginx/sites-available/apps` is shared by every app on the server. Add the `include` line inside its `server` block and leave the other apps' entries as they are:
 
 ```nginx
 server {
@@ -59,20 +83,9 @@ server {
 
     client_max_body_size 50M;
 
-    # ...other apps' location blocks...
+    include snippets/smartsheet-weekly-reporter.conf;
 
-    location /smartsheet-weekly-reporter {
-        proxy_pass http://127.0.0.1:8502/smartsheet-weekly-reporter;
-
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "upgrade";
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_buffering off;
-    }
+    # Other apps' location blocks or include lines stay here.
 
     location / {
         return 404;
@@ -80,37 +93,11 @@ server {
 }
 ```
 
-Then test and reload Nginx:
+Then enable the site (first setup only), test and reload Nginx:
 
 ```bash
+sudo ln -s /etc/nginx/sites-available/apps /etc/nginx/sites-enabled/
 sudo nginx -t && sudo systemctl reload nginx
-```
-
-**Docker Setup**
-
-Build and run the container:
-
-```bash
-# Stop and remove the old container
-docker rm -f smartsheet-weekly-reporter
-
-# Re-compile the Docker image
-docker build -t smartsheet-weekly-reporter:latest .
-
-# Launch the container
-docker run -d \
-  --name smartsheet-weekly-reporter \
-  -p 127.0.0.1:8502:8502 \
-  -v $(pwd)/.env:/app/.env \
-  --restart unless-stopped \
-  smartsheet-weekly-reporter:latest
-```
-
-Confirm the container:
-
-```bash
-docker ps -a | grep smartsheet-weekly-reporter
-docker logs smartsheet-weekly-reporter
 ```
 
 **Access the Dashboard**
