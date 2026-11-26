@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools", "wheel"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -15,5 +15,8 @@ dependencies = [
 ]
 requires-python = ">=3.12"
 readme = "README.md"
-license = { file = "LICENSE" }
+license-files = ["LICENSE"]
+classifiers = ["Private :: Do Not Upload"]
 
+[tool.setuptools]
+packages = []
