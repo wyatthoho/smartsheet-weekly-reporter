@@ -12,7 +12,7 @@ RUN pip install --no-cache-dir .
 COPY . .
 
 # Expose Streamlit's default port inside the container
-EXPOSE 8502
+EXPOSE 8501
 
 # Run Streamlit pointing to your root app.py
-CMD ["streamlit", "run", "app.py", "--server.port=8502", "--server.address=0.0.0.0", "--server.baseUrlPath=smartsheet-weekly-reporter"]
+CMD ["streamlit", "run", "app.py", "--server.port=8501", "--server.address=0.0.0.0", "--server.baseUrlPath=smartsheet-weekly-reporter"]

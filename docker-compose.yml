@@ -4,7 +4,7 @@ services:
     image: smartsheet-weekly-reporter:latest
     container_name: smartsheet-weekly-reporter
     ports:
-      - "127.0.0.1:8502:8502"
+      - "127.0.0.1:8502:8501"
     volumes:
       - ./.env:/app/.env
     restart: unless-stopped
