@@ -15,4 +15,4 @@ COPY . .
 EXPOSE 8502
 
 # Run Streamlit pointing to your root app.py
-CMD ["streamlit", "run", "main.py", "--server.port=8502", "--server.address=0.0.0.0", "--server.baseUrlPath=smartsheet-weekly-reporter"]
+CMD ["streamlit", "run", "app.py", "--server.port=8502", "--server.address=0.0.0.0", "--server.baseUrlPath=smartsheet-weekly-reporter"]

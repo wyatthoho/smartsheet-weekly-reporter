@@ -34,7 +34,7 @@ SHEET_ID=your_smartsheet_id
 Get the streamlit running in minutes:
 
 ```bash
-streamlit run main.py
+streamlit run app.py
 ```
 
 ---
