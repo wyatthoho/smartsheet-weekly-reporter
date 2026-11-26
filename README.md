@@ -17,7 +17,7 @@ source venv/bin/activate
 
 Use `pip` to install the required packages:
 ```bash
-pip install -e ".[dev]"
+pip install -e .
 ```
 
 ## Environmental Variables Setup
