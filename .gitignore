@@ -28,3 +28,6 @@ htmlcov/
 data/
 test/
 temp/
+
+# Worktrees the Claude app creates for new sessions
+.claude/worktrees/
